@@ -1076,7 +1076,93 @@ int main(int argc, char **argv)
 
 ---
 ### 과제 1
-> 
+> cpfile_block2.c를 개선하라
+
+> 원본 파일
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+
+#define MAX_BLOCK_SIZE 4096
+
+int main(int argc, char **argv)
+{
+	int block_size;
+	size_t uret1, uret2, copied = 0;
+	FILE *src_fp, *dst_fp;
+	char *src_name, *dst_name;
+	char buf[MAX_BLOCK_SIZE];
+	int eof_flag = 0;
+
+	if(argc != 4) {
+		printf("usage: %s {src file} {dst file} {block size in bytes}\n", argv[0]);
+		return EXIT_FAILURE;
+	}
+	printf("running %s %s %s %s\n", argv[0], argv[1], argv[2], argv[3]);
+
+	src_name = argv[1];
+	dst_name = argv[2];
+	block_size = atoi(argv[3]);
+
+	if(block_size > MAX_BLOCK_SIZE) {
+		printf("error: block size if too big (maximum is %d bytes (%d)\n", MAX_BLOCK_SIZE, __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* open source file */
+	src_fp = fopen(src_name, "r");
+	if(src_fp == NULL) {
+		printf("error: %s (%d)\n", strerror(errno), __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* open destination file */
+	dst_fp = fopen(dst_name, "w");
+	if(dst_fp == NULL) {
+		printf("error: %s (%d)\n", strerror(errno), __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* copy */
+	for(;;) {
+			uret1 = fread(buf, 1, (size_t)block_size, src_fp); 
+			if(uret1 < (size_t)block_size) {
+				if(feof(src_fp) != 0) {
+					eof_flag = 1;
+				}
+				else {
+					printf("error: fread failed (%d)\n", __LINE__);
+					return EXIT_FAILURE;
+				}
+			}
+		uret2 = fwrite(buf, 1, uret1, dst_fp);
+		if(uret2 < uret1) {
+			printf("error: fwrite failed (%d)\n", __LINE__);
+			return EXIT_FAILURE;
+		}
+		copied += uret2;
+		if(eof_flag) break;
+	}
+
+	/* close */
+	fclose(src_fp);
+	fclose(dst_fp);
+
+	printf("%lu bytes copied\n", copied);
+
+	return EXIT_SUCCESS;
+}
+```
+> 수정 파일
+```c
+
+```
 
 ---
 
@@ -1138,7 +1224,7 @@ willtek     5349    2234  0 11:53 pts/4    00:00:00 ps -ef
 
 **프로세스 생성 방법**
 
-* `system()`
+**system()**
 > 명령을 실행하고 명령이 종료될 때까지 기다린다 <- shell 명령을 사용 가능
 
 | 기능 | return | command | 예시 |
@@ -1159,7 +1245,7 @@ willtek     5349    2234  0 11:53 pts/4    00:00:00 ps -ef
 * signal num이 0이면 exit code가 유효하고 0이 아니면 signal num이 유효하다
 
 
-* `exec()`
+**exec()**
 > 현재 프로세스를 새로운 프로세스로 교체한다
 
 ```c
@@ -1171,10 +1257,44 @@ int execlp(const char *file, const char *arg, ...); // path에 등록된 경로�
 |---|---|---|---|---|---|
 |현재 프로세스를 새로운 프로세스로 교체 | 에러 : -1 | 교체되어 실행될 프로그램의 경로 | 교체되어 실행될 프로그램의 이름 | 교체되어 실행될 프로그램에 전달할 인자<br>-> NULL로 끝나야 함 | ret = execl("/bin/sh", "ls", "l", NULL) |
 
-* `fork()` : 현재 프로세스를 복제하여 닮은 프로세스를 생성한다
-* `fork() + exec()` : 현재 프로세스와 전혀 다른 프로세스를 생성한다
+**fork()** : 현재 프로세스를 복제하여 닮은 프로세스를 생성한다
+> 자신을 복제하여 자식 프로세스를 생성한다.
+
+```c
+pid_t fork(void);
+```
+
+| 기능 | return |
+|---|---|
+| 자신을 복제하여 자식 프로세스를 생성 | 성공 : 부모 프로세스는 자식 프로세스의 PID, 자식 프로세스는 0<br>실패 : 부모 프로세스는 -1, 자식 프로세스는 생성되지 않음 |
+
+> 작동 순서
+
+-> 부모 프로세스 실행 -> fork()함수 실행 -> 자식 프로세스 생성 -> 자식 프로세스의 fork()호출 시점 이후 부터 코드 진행 -> 종료 시 PID 반환 -> 부모 프로세스 실행
+
+> 자식 프로세스 종료 대기
+
+```c
+pid_t wait(int *status);
+```
+
+| 기능 | return | status |
+|---|---|---|
+| 자식 프로세스 중 아무나 종료되기를 기다림 | 성공 시 : 자식 프로세스의 PID<br>실패 시 : -1 | NULL이 아니면 status가 가리키는 곳에 종료 상태가 저장됨 |
+
+```c
+pid_t waitpid(int *status);
+```
+| 기능 | return | pid | options |
+|---|---|---|---|
+| 특정 PID를 가진 자식 프로세스의 종료를 기다림 | 성공 시 : 종료된 자식 프로세스의 PID<br>실패 시 : -1 | `0`이상 : PID가 pid인 자식 프로세스의 종료를 기다림<br> `-1` : 자식 프로세스 중 아무나 종료되기를 기다림<br>pid 절대 값은 PGID를 의미 | 0 : 자식 프로세스의 종료를 기다림<br>WNOHANG : 자식 프로세스의 종료를 기다리지 않고 즉시 리턴 |
+
+> fork는 서버 프로그램 등에 사용된다.
+
+**fork() + exec()** 
+> 현재 프로세스와 전혀 다른 프로세스를 생성한다
 
 ---
 
-### 과제 2
+### 과제 1
 > busybox에 대해 조사해 오시오. exec()로 busybox를 실행하는 코드를 작성해 보시오. symbolic link를 이용하여 busybox를 실행하는 방법도 알아오시오
