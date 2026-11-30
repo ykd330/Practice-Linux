@@ -1063,12 +1063,36 @@ int main(int argc, char **argv)
   - 파일 접근 매체는 파일 스트림(FILE *)이고, 관련 함수는 `fopen`, `fwrite`, `fread`
   - `fwrite` 등을 이용한 쓰기 시에는 데이터를 내부 버퍼에 축적한 뒤 특정 조건이 충족될 때 한꺼번에 파일에 씀
   - `fread` 등을 이용한 읽기 시에는 파일에서 근처 데이터를 한꺼번에 읽어와 필요한 만큼만 제공함.
-  - `fopen`
 
-| FILE * | 기능 | return | path | mode | size | nmemb |
-|```|```|```|```|```|
-| fopen | 파일 스트림 열기 | 성공 : 스트림 주소, 에러 : NULL | 파일 이름 | "r", "r+", "w", "w+", "a", "a+" |
-| fclose | 파일 스트림 닫기 | 성공 : 0, 에러 : EOF(-1) | | |
-| fread | 파일 스트림 읽기 | 성공 : nmemb, 에러 or 파일의 끝 : nmemb미만 정수 리턴 | | 한 item의 byte수 | item의 개수 |
-| fwrite | 파일 스트림 쓰기 | 성공 : nmemb, 에러 : nmemb미만 정수 리턴 | | 한 item의 byte수 | item의 개수 | 
+> 고수준 파일 입출력 함수 목록
 
+| 함수 | 기능 | 반환값 | 반환 타입 | 주요 인자 설명 |
+| :--- | :--- | :--- | :--- | :--- |
+| `fopen(const char *path, const char *mode)` | 파일 스트림 열기 | 성공: 스트림 포인터(`FILE *`)<br>실패: `NULL` | `FILE *` | `path`: 파일 경로/이름<br>`mode`: `"r"`, `"r+"`, `"w"`, `"w+"`, `"a"`, `"a+"` |
+| `fclose(FILE *stream)` | 파일 스트림 닫기 | 성공: `0`<br>실패: `EOF` (`-1`) | `int` | `stream`: 닫을 파일 스트림 |
+| `fread(void *ptr, size_t size, size_t nmemb, FILE *stream)` | 파일 스트림 읽기 | 성공: 읽은 항목 수(`nmemb`)<br>EOF 또는 에러: `nmemb` 미만 | `size_t` | `ptr`: 저장 버퍼<br>`size`: 항목 1개당 바이트 수<br>`nmemb`: 읽을 항목 개수 |
+| `fwrite(void *ptr, size_t size, size_t nmemb, FILE *stream)` | 파일 스트림 쓰기 | 성공: 쓴 항목 수(`nmemb`)<br>에러: `nmemb` 미만 | `size_t` | `ptr`: 출력 버퍼<br>`size`: 항목 1개당 바이트 수<br>`nmemb`: 쓸 항목 개수 |
+| `feof(FILE *stream)` | 파일 끝(EOF) 도달 여부 확인 | EOF 도달 시 `0`이 아닌 값, 아니면 `0` | `int` | `stream`: 확인할 파일 스트림 *(읽기 오류는 `ferror()`로 별도 확인)* |
+
+### 프로세스
+> 실행중인 프로그램
+
+* 프로그램은 단지 디스크에 저장되어 있는 실행 가능한 파일
+  - 프로그램은 코드와 수행에 필요한 자료들로 구성
+-> 이러한 프로그램을 실행하면 컴퓨터 자원을 가지는 동적인 존재가 되는데 이를 **프로세스**라고 한다.
+
+* 프로세스는  PID와 PPID를 갖는다
+> Lunux terminal
+
+```bash
+ps -ef
+```
+```bash
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  0 08:59 ?        00:00:00 /sbin/init splash # Lunux 시작시 실행(init) - 커널에 의해 생성
+root           2       0  0 08:59 ?        00:00:00 [kthreadd] # 커널 thread - 커널에 의해 생성
+root           3       2  0 08:59 ?        00:00:00 [pool_workqueue_release] # <- 이 아래로는 PID 1, 2번 프로세스에 의해 생성
+...
+willtek     5347    2080  0 11:53 ?        00:00:00 sleep 180
+willtek     5349    2234  0 11:53 pts/4    00:00:00 ps -ef
+```
