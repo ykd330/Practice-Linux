@@ -1161,7 +1161,110 @@ int main(int argc, char **argv)
 ```
 > 수정 파일
 ```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 
+#define MAX_BLOCK_SIZE 4096
+
+int main(int argc, char **argv)
+{
+	int block_size, file_size, i;
+	size_t uret1, uret2, copied = 0;
+	FILE *src_fp, *dst_fp;
+	char *src_name, *dst_name;
+	char buf[MAX_BLOCK_SIZE];
+	int eof_flag = 0;
+
+	if(argc != 4) {
+		printf("usage: %s {src file} {dst file} {block size in bytes}\n", argv[0]);
+		return EXIT_FAILURE;
+	}
+	printf("running %s %s %s %s\n", argv[0], argv[1], argv[2], argv[3]);
+
+	src_name = argv[1];
+	dst_name = argv[2];
+	block_size = atoi(argv[3]);
+
+	if(block_size > MAX_BLOCK_SIZE) {
+		printf("error: block size if too big (maximum is %d bytes (%d)\n", MAX_BLOCK_SIZE, __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* open source file */
+	src_fp = fopen(src_name, "r");
+	if(src_fp == NULL) {
+		printf("error: %s (%d)\n", strerror(errno), __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* open destination file */
+	dst_fp = fopen(dst_name, "w");
+	if(dst_fp == NULL) {
+		printf("error: %s (%d)\n", strerror(errno), __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	struct stat st;
+	fstat(fileno(src_fp), &st);
+	file_size = st.st_size;
+	size_t size;
+	/* copy */
+	for(i = 0;; i++) {
+		if ((file_size / block_size) == i) {
+			size = (size_t)(file_size % block_size);
+			eof_flag = 1;
+		}
+		else {
+			size = (size_t)block_size;
+		}
+		uret1 = fread(buf, size, 1, src_fp);
+		if (uret1 < 1) {
+			printf("error: fread failed (%d)\n", __LINE__);
+			return EXIT_FAILURE;
+		}
+
+		uret2 = fwrite(buf, size, 1, dst_fp);
+		if(uret2 != uret1) {
+			printf("error: fwrite failed (%d)\n", __LINE__);
+			return EXIT_FAILURE;
+		}
+		copied += size;
+		if(eof_flag) break;
+	}
+
+	/* close */
+	fclose(src_fp);
+	fclose(dst_fp);
+
+	printf("%lu bytes copied\n", copied);
+
+	return EXIT_SUCCESS;
+}
+```
+> 과정
+1. **파일의 크기**와 한 번에 쓸 **데이터 Byte**를 나눈 값만큼 데이터를 읽고 쓴다.
+2. 위 과정이 끝나면 **파일의 크기**에서 **데이터 Byte**를 나눈 ***나머지 값*** 만큼 남는다.
+3. ***나머지 값*** 만큼 데이터를 읽고 eof_flag를 1로 바꾸어 파일을 끝까지 읽었음을 표시한다.
+4. ***나머지 값*** 만큼 데이터를 쓰고 이 값을 copied에 더한 다음 for문을 탈출한다
+5. copied를 출력하고 프로세스를 종료한다.
+
+> 결과
+```bash
+willtek@raspberrypi:~/work/practice/EX04-03_file_copy_block2 $ ./cpfile_block2 aaa bbb 1024
+```
+```bash
+running ./cpfile_block2 aaa bbb 1024
+123456 bytes copied
+```
+```bash
+willtek@raspberrypi:~/work/practice/EX04-03_file_copy_block2 $ diff aaa bbb
+willtek@raspberrypi:~/work/practice/EX04-03_file_copy_block2 $ 
 ```
 
 ---
@@ -1214,13 +1317,17 @@ willtek     5349    2234  0 11:53 pts/4    00:00:00 ps -ef
   > 모든 프로세스가 공통으로 사용
 
 **프로세스 상태 보기**
-* `stat` :
-  - `R` : 
-  - `S` : 
-  - `D` : 
-  - `T` : 
-  - `Z` : 
-  - `<` `N` `L` `s` `l` `+` :  
+  - `R` : 실행 중이거나 실행 대기 중
+  - `S` : interruptible sleep
+  - `D` : uninterruptible sleep
+  - `T` : 멈춤
+  - `Z` : defunct 상태
+  - `<` : 
+  - `N` : follow links
+  - `L` :
+  - `s` :
+  - `l` :
+  - `+` :  
 
 **프로세스 생성 방법**
 
@@ -1289,12 +1396,182 @@ pid_t waitpid(int *status);
 |---|---|---|---|
 | 특정 PID를 가진 자식 프로세스의 종료를 기다림 | 성공 시 : 종료된 자식 프로세스의 PID<br>실패 시 : -1 | `0`이상 : PID가 pid인 자식 프로세스의 종료를 기다림<br> `-1` : 자식 프로세스 중 아무나 종료되기를 기다림<br>pid 절대 값은 PGID를 의미 | 0 : 자식 프로세스의 종료를 기다림<br>WNOHANG : 자식 프로세스의 종료를 기다리지 않고 즉시 리턴 |
 
-> fork는 서버 프로그램 등에 사용된다.
+> fork는 서버 프로그램 등에 사용된다. - 사용자가 서비스를 요청하면 부모 프로세스가 자식 프로세스를 복사하여 요청한 사용자의 서비스를 처리함
 
 **fork() + exec()** 
 > 현재 프로세스와 전혀 다른 프로세스를 생성한다
+
+* fork()로 형성된 자식 프로세스에서 exec()가 실행되더라도 PID, fd 등의 값은 변하지 않는다
+
+**예제 : fork()와 exec()구현**
+> fork_exec.c
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <sys/wait.h>
+
+pid_t pid;
+
+int main(int argc, char **argv)
+{
+	pid_t pid_temp;	
+	char *msg = "none";
+
+	if(argc != 1) {
+		printf("usage: %s\n", argv[0]);
+		return EXIT_FAILURE;
+	}
+	printf("[%d] running %s\n", pid = getpid(), argv[0]);
+
+	pid_temp = fork();
+
+	if(pid_temp == -1) {
+		printf("[%d] error: %s (%d)\n", pid, strerror(errno), __LINE__);
+		return EXIT_FAILURE;
+	}
+	else if(pid_temp == 0) {
+		int ret;
+		pid = getpid();
+		msg = "this is child";
+		printf("[%d] changing process to 'ls -l'\n", pid);
+		ret = execlp("ls", "ls", "-l", NULL);
+		printf("[%d] ret = %d\n", pid, ret);
+		return EXIT_FAILURE;
+	}
+	else {
+		pid_t pid_wait;
+		int status;
+
+		msg = "this is parent";
+		printf("[%d] waiting child's termination\n", pid);
+		pid_wait = wait(&status);
+		printf("[%d] pid %d has been terminated with status %#x\n", pid, pid_wait, status);
+	}
+
+	printf("[%d] pid_temp = %d, msg = %s, ppid = %d\n", pid, pid_temp, msg, getppid());
+	printf("[%d] terminted\n", pid);
+
+	return EXIT_SUCCESS;
+}
+```
+1. 자식 프로세스에서 exec()가 실행되어 ls -l 명령어로 바뀜
+2. 부모 프로세스에서 wait을 통해 자식 프로세스의 종료를 기다림
+3. status변수로 종료 상태를 받음
 
 ---
 
 ### 과제 1
 > busybox에 대해 조사해 오시오. exec()로 busybox를 실행하는 코드를 작성해 보시오. symbolic link를 이용하여 busybox를 실행하는 방법도 알아오시오
+
+### 과제 2
+> mgrep.c를 완성하시오
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <sys/wait.h>
+
+pid_t pid;
+
+int main(int argc, char **argv)
+{
+	pid_t pid_temp;	
+	int i;
+	int num_of_child;
+
+	printf("[%d] running %s", pid = getpid(), argv[0]);
+	for(i=1; i<argc; i++) {
+		printf(" %s", argv[i]);
+	}
+	printf("\n");
+
+	num_of_child = argc - 2;
+	
+	/* Implement code */
+	//받는 인자의 개수는 무작위이고 찾을 문자열의 개수만큼 프로세스가 생성되어 동시에 실행되어야 한다.
+	printf("[%d] terminted\n", pid);
+
+	return EXIT_SUCCESS;
+}
+```
+> 답
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <sys/wait.h>
+
+pid_t pid;
+
+int main(int argc, char **argv)
+{
+	pid_t pid_temp;	
+	int i;
+	int num_of_child;
+
+	printf("[%d] running %s", pid = getpid(), argv[0]);
+	for(i=1; i<argc; i++) {
+		printf(" %s", argv[i]);
+	}
+	printf("\n");
+
+	num_of_child = argc - 2;
+	
+	/* Implement code */
+	for (i = 0; i < num_of_child; i++) {
+		pid_temp = fork();
+
+		if (pid_temp == -1) {
+			printf("[%d] error: %s (%d)\n", pid, strerror(errno), __LINE__); //error 출력
+			return EXIT_FAILURE;
+		}
+		else if(pid_temp == 0) { //자식 프로세스일때 실행
+			int ret;
+			pid = getpid();
+			printf("[%d] changing process to 'ls -l'\n", pid);
+			ret = execlp("grep", "grep", "-rn", argv[i + 2], argv[1], NULL);
+			printf("[%d] ret = %d\n", pid, ret);
+			return EXIT_FAILURE;
+		}
+	}
+
+	for (i = 0; i < num_of_child; i++) {
+		pid_t pid_wait;
+		int status;
+
+		printf("[%d] waiting child's termination\n", pid);
+		pid_wait = wait(&status);
+		printf("[%d] pid %d has been terminated with status %#x\n", pid, pid_wait, status);
+	}
+	printf("[%d] terminted\n", pid);
+
+	return EXIT_SUCCESS;
+}
+```
+
+> 실행 결과
+
+```bash
+sudo ./mgrep /etc rpc na host | grep status
+```
+```bash
+/etc/lynx/lynx.cfg:203:# file.  You optionally may include a statusline prompt string for the
+grep: /etc/ld.so.cache: binary file matches
+grep: /etc/ld.so.cache: binary file matches
+grep: /etc/ld.so.cache: binary file matches
+grep: /etc/.ld.so.conf.swo: binary file matches
+/etc/init.d/rpcbind:93:        status_of_proc /sbin/rpcbind rpcbind && exit 0 || exit $?
+/etc/init.d/rpcbind:96:        log_success_msg "Usage: /etc/init.d/rpcbind {start|stop|force-reload|restart|status}"
+[12332] pid 12333 has been terminated with status 0
+[12332] pid 12335 has been terminated with status 0
+[12332] pid 12334 has been terminated with status 0
+```
