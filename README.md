@@ -1467,6 +1467,103 @@ int main(int argc, char **argv)
 ### 과제 1
 > busybox에 대해 조사해 오시오. exec()로 busybox를 실행하는 코드를 작성해 보시오. symbolic link를 이용하여 busybox를 실행하는 방법도 알아오시오
 
+> Busybox란?
+* Unix CLI 유틸리티를 하나의 실행 파일 안에 통합시킨 소프트웨어 패키지
+
+> Busybox 동작 방식
+* BusyBox는 여러 명령을 하나의 실행 파일에서 제공하는 멀티콜 바이너리(multicall binary) 구조를 사용함
+
+> exec()로 Busybox를 실행하는 코드
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <sys/wait.h>
+
+pid_t pid;
+
+int main(int argc, char **argv)
+{
+	pid_t pid_temp;	
+	int i;
+	int num_of_child;
+
+	printf("[%d] running %s", pid = getpid(), argv[0]);
+	for(i=1; i<argc; i++) {
+		printf(" %s", argv[i]);
+	}
+	printf("\n");
+
+	num_of_child = argc - 2;
+	
+	/* Implement code */
+	for (i = 0; i < num_of_child; i++) {
+		pid_temp = fork();
+
+		if (pid_temp == -1) {
+			printf("[%d] error: %s (%d)\n", pid, strerror(errno), __LINE__);
+			return EXIT_FAILURE;
+		}
+		else if(pid_temp == 0) {
+			int ret;
+			pid = getpid();
+			printf("[%d] changing process to 'busybox'\n", pid);
+			ret = execlp("busybox", "busybox", argv[i + 2], NULL);
+			printf("[%d] ret = %d\n", pid, ret);
+			return EXIT_FAILURE;
+		}
+	}
+
+	for (i = 0; i < num_of_child; i++) {
+		pid_t pid_wait;
+		int status;
+
+		printf("[%d] waiting child's termination\n", pid);
+		pid_wait = wait(&status);
+		printf("[%d] pid %d has been terminated with status %#x\n", pid, pid_wait, status);
+	}
+	printf("[%d] terminted\n", pid);
+
+	return EXIT_SUCCESS;
+}
+```
+> 실행 결과
+```bash
+willtek@raspberrypi:~/work/practice/EX05-06_mgrep $ ./mgrep ls which wc uptime
+[17319] running ./mgrep ls which wc uptime
+[17320] changing process to 'busybox'
+[17321] changing process to 'busybox'
+[17319] waiting child's termination
+[17322] changing process to 'busybox'
+ 18:26:25 up  9:26,  2 users,  load average: 0.34, 0.24, 0.19
+[17319] pid 17322 has been terminated with status 0
+[17319] waiting child's termination
+BusyBox v1.35.0 (Debian 1:1.35.0-4+b3) multi-call binary.
+
+Usage: which [-a] COMMAND...
+
+Locate COMMAND
+
+        -a      Show all matches
+[17319] pid 17320 has been terminated with status 0x100
+[17319] waiting child's termination
+a
+c
+        2         2         4
+[17319] pid 17321 has been terminated with status 0
+[17319] terminted
+```
+
+> symbolic link를 사용하여 busybox를 실행하기
+* ls나 cd 등 명령어를 사용하면 이 명령어들은 `symbolic Link`로 busybox를 가리키고 있어 shell에서 busybox에 이 명령어들을 넘겨줌
+```bash
+willtek¾raspberrypi:´ $ sudo ln -s /usr/bin/busybox /usr/local/bin/cp
+willtek¾raspberrypi:´ $ ls -l /usr/local/bin/cp 
+lrwxrwxrwx    1 root     root            16 Nov 30 18:47 /usr/local/bin/cp -> /usr/bin/busybox
+```
+
 ### 과제 2
 > mgrep.c를 완성하시오
 
