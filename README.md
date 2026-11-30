@@ -1074,7 +1074,13 @@ int main(int argc, char **argv)
 | `fwrite(void *ptr, size_t size, size_t nmemb, FILE *stream)` | 파일 스트림 쓰기 | 성공: 쓴 항목 수(`nmemb`)<br>에러: `nmemb` 미만 | `size_t` | `ptr`: 출력 버퍼<br>`size`: 항목 1개당 바이트 수<br>`nmemb`: 쓸 항목 개수 |
 | `feof(FILE *stream)` | 파일 끝(EOF) 도달 여부 확인 | EOF 도달 시 `0`이 아닌 값, 아니면 `0` | `int` | `stream`: 확인할 파일 스트림 *(읽기 오류는 `ferror()`로 별도 확인)* |
 
-### 프로세스
+---
+### 과제 1
+> 
+
+---
+
+# 프로세스
 > 실행중인 프로그램
 
 * 프로그램은 단지 디스크에 저장되어 있는 실행 가능한 파일
@@ -1096,3 +1102,79 @@ root           3       2  0 08:59 ?        00:00:00 [pool_workqueue_release] # <
 willtek     5347    2080  0 11:53 ?        00:00:00 sleep 180
 willtek     5349    2234  0 11:53 pts/4    00:00:00 ps -ef
 ```
+
+### 가상 메모리와 물리 메모리
+* CPU가 가상 메모링 액세스 하면 MMU에 의해 물리 메모리가 액세스 된다.
+
+**프로세스의 유저 공간 정보**
+
+**프로세스 주소 공간**
+> 프로세스 주소공간은 프로세스마다 별도로 존재
+
+* 유저 공간
+  > 프로세스는 '프로세스 주소 공간'을 혼자서 사용한다고 생각
+  
+  - 메인 프로그램
+    * CODE : 기계어
+    * RO : `const`, `string`
+    * RW : CODE, RO가 아닌 모든 것
+  - 공유 라이브러리
+    * CODE : 기계어
+    * RO : `const`, `string`
+    * RW : CODE, RO가 아닌 모든 것
+  - HEAP : amelloc 등 동적 메모리 할당
+  - STACK : 임시 메모리 할당
+* 커널 공간
+  > 모든 프로세스가 공통으로 사용
+
+**프로세스 상태 보기**
+* `stat` :
+  - `R` : 
+  - `S` : 
+  - `D` : 
+  - `T` : 
+  - `Z` : 
+  - `<` `N` `L` `s` `l` `+` :  
+
+**프로세스 생성 방법**
+
+* `system()`
+> 명령을 실행하고 명령이 종료될 때까지 기다린다 <- shell 명령을 사용 가능
+
+| 기능 | return | command | 예시 |
+|---|---|---|---|
+| /bin/sh -c command | 1. 자식 생성 실패 시 : 1<br>2. command가 NULL이면 `/bin/sh` 존재 시 0, 아닐 시 0 이외의 값<br>3. `/bin/sh`의 종료 상태를 반환<br>-`/bin/sh`이 존재하지 않거나 command를 실행할 수 없는 경우 : exit 0x7f<br>-`/bin/sh`이 command를 정상적으로 실행한 경우 command의 exit code가 적용 | 실행할 명령 | ret = system("ls -l") |
+
+**종료 상태**
+> 프로세스가 종료된 원인을 반영하는 데이터
+
+* exit code (8bit)
+  - 프로세스가 스스로 종료 시 유효
+  - `WEXITSTATUS` 매크로로 추출 가능
+* signal num (8bit)
+  - 프로세스가 signal에 의해 강제로 종료된 경우 유효
+  - `WTERMSIG` 매크로로 추출 가능
+
+* exit code와 signal num중 하나만 유효하다
+* signal num이 0이면 exit code가 유효하고 0이 아니면 signal num이 유효하다
+
+
+* `exec()`
+> 현재 프로세스를 새로운 프로세스로 교체한다
+
+```c
+int execl(const char *path, const char *arg, ...); // 상대 / 절대 경로를 인자로 사용
+int execlp(const char *file, const char *arg, ...); // path에 등록된 경로를 확인함
+```
+
+| 기능 | return | path | file | arg | 사용 예 | 
+|---|---|---|---|---|---|
+|현재 프로세스를 새로운 프로세스로 교체 | 에러 : -1 | 교체되어 실행될 프로그램의 경로 | 교체되어 실행될 프로그램의 이름 | 교체되어 실행될 프로그램에 전달할 인자<br>-> NULL로 끝나야 함 | ret = execl("/bin/sh", "ls", "l", NULL) |
+
+* `fork()` : 현재 프로세스를 복제하여 닮은 프로세스를 생성한다
+* `fork() + exec()` : 현재 프로세스와 전혀 다른 프로세스를 생성한다
+
+---
+
+### 과제 2
+> busybox에 대해 조사해 오시오. exec()로 busybox를 실행하는 코드를 작성해 보시오. symbolic link를 이용하여 busybox를 실행하는 방법도 알아오시오
