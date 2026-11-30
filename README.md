@@ -887,13 +887,13 @@ clean:
     * `S_IROTH` : `00004` - 나머지 사용자 읽기 권한
     * `S_IROTH` : `00002` - 나머지 사용자 쓰기 권한
     * `S_IROTH` : `00001` - 나머지 사용자 실행 권한
-    > 규칙1 : `S_I????` -> `I` 다음 글자는 권한을 나타냄 (Read, Write, Exe)
-    > `RWX` == 읽기, 쓰기, 실행 권한 == 7
-    > `R` == 읽기 권한 == 0b100 == 0o4 
-	> 규칙2 : `S_IR???` -> 권한 다음 글자는 사용자를 나타냄 (User, Group, Other)
-    > `U` `USR` : User
-    > `G` `GRP` : Group
-    > `O` `OTH` : Other
+      - 규칙1 : `S_I????` -> `I` 다음 글자는 권한을 나타냄 (Read, Write, Exe)
+      - `RWX` == 읽기, 쓰기, 실행 권한 == 7
+      - `R` == 읽기 권한 == 0b100 == 0o4 
+	  - 규칙2 : `S_IR???` -> 권한 다음 글자는 사용자를 나타냄 (User, Group, Other)
+      - `U` `USR` : User
+      - `G` `GRP` : Group
+      - `O` `OTH` : Other
 
 * **`int read`**
   * 기능 : 파일로부터 데이터를 읽음
