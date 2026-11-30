@@ -920,6 +920,7 @@ clean:
   * `fd` : 파일 식별자
  
 **예제 : 파일 복사**
+> cpfile_block.c
 ```C
 #include <stdio.h>
 #include <stdlib.h>
@@ -930,60 +931,130 @@ clean:
 #include <sys/stat.h>
 #include <fcntl.h>
 
+#define MAX_BLOCK_SIZE 4096
+
 int main(int argc, char **argv)
 {
-        int ret, src_fd, dst_fd;
-        char c, *src_name, *dst_name;
-        unsigned int copied = 0;
+	int ret, src_fd, dst_fd, block_size;
+	char *src_name, *dst_name;
+	char buf[MAX_BLOCK_SIZE];
+	unsigned int copied = 0;
+
+	if(argc != 4) {
+		printf("usage: %s {src file} {dst file} {block size in bytes}\n", argv[0]);
+		return EXIT_FAILURE;
+	}
+	printf("running %s %s %s %s\n", argv[0], argv[1], argv[2], argv[3]);
+
+	src_name = argv[1];
+	dst_name = argv[2];
+	block_size = atoi(argv[3]);
+
+	if(block_size > MAX_BLOCK_SIZE) {
+		printf("error: block size if too big (maximum is %d bytes (%d)\n", MAX_BLOCK_SIZE, __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* Implement code */
+	/* open source file */
+	src_fd = open(src_name, O_RDONLY);
+	if(src_fd == -1) {
+		printf("error: %s (%d)\n", strerror(errno), __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* open destination file */
+	dst_fd = open(dst_name, O_WRONLY | O_EXCL | O_CREAT, S_IRUSR | S_IWUSR);
+	if(dst_fd == -1) {
+		printf("error: %s (%d)\n", strerror(errno), __LINE__);
+		return EXIT_FAILURE;
+	}
+
+	/* copy */
+	for(;;) {
+		ret = read(src_fd, &buf, 1);
+		if(ret == -1) {
+			printf("error: %s (%d)\n", strerror(errno), __LINE__);
+			return EXIT_FAILURE;
+		}
+		if(ret == 0) break;
+
+		ret = write(dst_fd, &buf, 1);
+		if(ret == -1) {
+			printf("error: %s (%d)\n", strerror(errno), __LINE__);
+			return EXIT_FAILURE;
+		}
+		copied++;
+	}
+
+	/* close */
+	close(src_fd);
+	close(dst_fd);
+
+	printf("%u bytes copied\n", copied);
+
+	return EXIT_SUCCESS;
+}
+
+}
+```
+> mkfile.c
+```C
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+
+int main(int argc, char **argv)
+{
+        int i, ret, size, fd;
+        char c, *name;
 
         if(argc != 3) {
-                printf("usage: %s {src file} {dst file}\n", argv[0]);
+                printf("usage: %s {file name} {file size}\n", argv[0]);
                 return EXIT_FAILURE;
         }
         printf("running %s %s %s\n", argv[0], argv[1], argv[2]);
 
-        src_name = argv[1];
-        dst_name = argv[2];
+        name = argv[1];
+        size = atoi(argv[2]);
 
-        /* open source file */
-        src_fd = open(src_name, O_RDONLY);
-        if(src_fd == -1) {
+        /* open */
+        fd = open(name, O_WRONLY | O_EXCL | O_CREAT, S_IRUSR | S_IWUSR);
+        if(fd == -1) {
                 printf("error: %s (%d)\n", strerror(errno), __LINE__);
                 return EXIT_FAILURE;
+
         }
 
-        /* open destination file */
-        dst_fd = open(dst_name, O_WRONLY | O_EXCL | O_CREAT, S_IRUSR | S_IWUSR);
-        if(dst_fd == -1) {
-                printf("error: %s (%d)\n", strerror(errno), __LINE__);
-                return EXIT_FAILURE;
-        }
-
-        /* copy */
-        for(;;) {
-                ret = read(src_fd, &c, 1);
+        /* write */
+        for(i = 0; i < size; i++) {
+                c = (i % 10) + '0';
+                ret = write(fd, &c, 1);
                 if(ret == -1) {
                         printf("error: %s (%d)\n", strerror(errno), __LINE__);
                         return EXIT_FAILURE;
-                }
-                if(ret == 0) break;
 
-                ret = write(dst_fd, &c, 1);
-                if(ret == -1) {
-                        printf("error: %s (%d)\n", strerror(errno), __LINE__);
-                        return EXIT_FAILURE;
                 }
-                copied++;
         }
 
         /* close */
-        close(src_fd);
-        close(dst_fd);
+        close(fd);
 
-        printf("%u bytes copied\n", copied);
+        printf("%s has been created\n", name);
 
         return EXIT_SUCCESS;
 }
 ```
+
+> Linux terminal
+```bash
+./mkfile aaa 123456
+```
+-> aaa has been created
+
+```bash
+./cpfile_block aaa bbb 1024
+```
+-> 123456 bytes copied
 
 
