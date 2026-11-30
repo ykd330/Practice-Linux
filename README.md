@@ -735,7 +735,6 @@ clean:
 * **2. make app # 어플리케이션만 빌드 -> 이미 만들어진 libmycal.a와 main.c를 이용하여 mycalStatic2를 생성**
 * **3. make all # 라이브러리와 어플리케이션을 모두 빌드 -> libmycal.a를 생성하고, main.c와 결합하여 mycalStatic2를 생성**
 ```bash
-TARGET = mycalStatic1
 TARGET2 = mycalStatic2
 OBJS = main.o
 LIB_DIR = lib
@@ -751,10 +750,17 @@ all: lib app
 app: $(LIB_TARGET) $(OBJS)
 	$(AR) crv $(TARGET2) $^
 
-
 lib: $(LIB_OBJS)
 	$(AR) crv $(LIB_TARGET) $^
-	
+
+#make build 유연성을 위한 분리
+lib: $(LIB_TARGET)
+
+$(LIB_TARGET): $(LIB_OBJS)
+	$(AR) crv $(LIB_TARGET) $^
+
+
+
 %.o: %.c
 	$(CC) $(CFLAGS) -o $@ $< 
 
@@ -795,7 +801,7 @@ clean:
 * `aarch64-linux-gnu-gcc -o mycalDynamic main.c -Llib -lmycal`
 * `./mycalDynamic` → error
 
-* **응용 프로그램과 공유 라이브러리**
+* **응용 프로그램과 공유 라이브러리** > 사용자가 라이브러리의 버전과 상관 없이 편하게 쓰기 위한 구조
   * 원본 파일 : `libmycal.so.1.2`
   * 링크 파일 : `libmycal.so` ← `gcc` 빌드 시 참조 (링크 파일이지만 원본 파일이 참조됨)
   * 응용 프로그램 : `mycalDynamic`
@@ -837,7 +843,7 @@ clean:
   * `lseek`
   * 파일 접근 매체로 파일 식별자(`int`) 사용
 
-### 파일 식별자
+### 파일 식별자 > 파일 식별자 테이블은 커널 공간에 존재
 
 * 프로세스 별 열려 있는 파일의 고유 번호
   * `fd = open("a.txt", O_RDWR);`
@@ -870,8 +876,24 @@ clean:
     * 파일이 새로 생성되는 경우에만 유효
     * 파일 접근 권한을 설정함
     * `S_IRWXU` : `00700` - 소유자가 읽기, 쓰기, 실행 가능
+    * `S_IRUSR` : `00400` - 소유자 읽기 권한
+    * `S_IWUSR` : `00200` - 소유자 쓰기 권한
+    * `s_IXUSR` : `00100` - 소유자 실행 권한
     * `S_IRWXG` : `00070` - 소유 그룹이 읽기, 쓰기, 실행 가능
-    * `S_IRUSR | S_IWUSR` : `00600` - 소유자가 읽기, 쓰기 가능
+    * `S_IRGRP` : `00040` - 소유 그룹 읽기 권한
+    * `S_IWGRP` : `00020` - 소유 그룹 쓰기 권한
+    * `S_IXGRP` : `00010` - 소유 그룹 실행 권한
+    * `S_IRWXO` : `00007` - 나머지 사용자 읽기, 쓰기, 실행 가능
+    * `S_IROTH` : `00004` - 나머지 사용자 읽기 권한
+    * `S_IROTH` : `00002` - 나머지 사용자 쓰기 권한
+    * `S_IROTH` : `00001` - 나머지 사용자 실행 권한
+    > 규칙1 : `S_I????` -> `I` 다음 글자는 권한을 나타냄 (Read, Write, Exe)
+    > `RWX` == 읽기, 쓰기, 실행 권한 == 7
+    > `R` == 읽기 권한 == 0b100 == 0o4 
+	> 규칙2 : `S_IR???` -> 권한 다음 글자는 사용자를 나타냄 (User, Group, Other)
+    > `U` `USR` : User
+    > `G` `GRP` : Group
+    > `O` `OTH` : Other
 
 * **`int read`**
   * 기능 : 파일로부터 데이터를 읽음
@@ -881,6 +903,7 @@ clean:
   * `buf` : 읽은 데이터를 저장할 버퍼의 주소
   * `count` : 읽을 데이터의 바이트 수 → 읽고자 하는 데이터의 최대 값을 의미함
   * `read` 실행 시 버퍼에 데이터 입력
+  * `read` 실행 시 읽을 포인터 값은 자동으로 증가
 
 * **`int write`**
   * 기능 : 파일에 데이터를 씀
@@ -889,8 +912,78 @@ clean:
   * `fd` : 파일 식별자
   * `buf` : 쓸 데이터를 저장한 버퍼의 주소
   * `count` : 쓸 데이터의 바이트 수 → 쓰고자 하는 데이터의 최대 값을 의미함
-
+  * `write` 실행 시 쓸 포인터 값은 자동으로 증가
+  
 * **`int close`**
   * 기능 : 파일 닫기
   * 리턴 : 성공 시 `0`을, 에러 시 `errno` 설정 후 `-1` 리턴
   * `fd` : 파일 식별자
+ 
+**예제 : 파일 복사**
+```C
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+
+int main(int argc, char **argv)
+{
+        int ret, src_fd, dst_fd;
+        char c, *src_name, *dst_name;
+        unsigned int copied = 0;
+
+        if(argc != 3) {
+                printf("usage: %s {src file} {dst file}\n", argv[0]);
+                return EXIT_FAILURE;
+        }
+        printf("running %s %s %s\n", argv[0], argv[1], argv[2]);
+
+        src_name = argv[1];
+        dst_name = argv[2];
+
+        /* open source file */
+        src_fd = open(src_name, O_RDONLY);
+        if(src_fd == -1) {
+                printf("error: %s (%d)\n", strerror(errno), __LINE__);
+                return EXIT_FAILURE;
+        }
+
+        /* open destination file */
+        dst_fd = open(dst_name, O_WRONLY | O_EXCL | O_CREAT, S_IRUSR | S_IWUSR);
+        if(dst_fd == -1) {
+                printf("error: %s (%d)\n", strerror(errno), __LINE__);
+                return EXIT_FAILURE;
+        }
+
+        /* copy */
+        for(;;) {
+                ret = read(src_fd, &c, 1);
+                if(ret == -1) {
+                        printf("error: %s (%d)\n", strerror(errno), __LINE__);
+                        return EXIT_FAILURE;
+                }
+                if(ret == 0) break;
+
+                ret = write(dst_fd, &c, 1);
+                if(ret == -1) {
+                        printf("error: %s (%d)\n", strerror(errno), __LINE__);
+                        return EXIT_FAILURE;
+                }
+                copied++;
+        }
+
+        /* close */
+        close(src_fd);
+        close(dst_fd);
+
+        printf("%u bytes copied\n", copied);
+
+        return EXIT_SUCCESS;
+}
+```
+
+
