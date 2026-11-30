@@ -1322,12 +1322,12 @@ willtek     5349    2234  0 11:53 pts/4    00:00:00 ps -ef
   - `D` : uninterruptible sleep
   - `T` : 멈춤
   - `Z` : defunct 상태
-  - `<` : 
-  - `N` : follow links
-  - `L` :
-  - `s` :
-  - `l` :
-  - `+` :  
+  - `<` : Redirection - 파일 경로를 표준 입력으로 받음
+  - `N` : "file"의 이름 
+  - `L` : Symbolic Link가 가리키는 원본 파일의 상태
+  - `s` : 파일의 총 크기
+  - `l` : 파일 이름의 최대 길이 (-f) 
+  - `+` : 출력 서식 (--printf)에서 플래그 / 연결 기호로 쓰이거나 여러 인자를 한 번에 넘길 때 사용
 
 **프로세스 생성 방법**
 
