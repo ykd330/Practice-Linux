@@ -919,7 +919,7 @@ clean:
   * 리턴 : 성공 시 `0`을, 에러 시 `errno` 설정 후 `-1` 리턴
   * `fd` : 파일 식별자
  
-**예제 : 파일 복사**
+**예제 : 블록 단위 파일 복사**
 > cpfile_block.c
 ```C
 #include <stdio.h>
@@ -940,7 +940,7 @@ int main(int argc, char **argv)
 	char buf[MAX_BLOCK_SIZE];
 	unsigned int copied = 0;
 
-	if(argc != 4) {
+	if(argc != 4) { // <- 입력 오류 메세지 출력
 		printf("usage: %s {src file} {dst file} {block size in bytes}\n", argv[0]);
 		return EXIT_FAILURE;
 	}
@@ -950,21 +950,20 @@ int main(int argc, char **argv)
 	dst_name = argv[2];
 	block_size = atoi(argv[3]);
 
-	if(block_size > MAX_BLOCK_SIZE) {
+	if(block_size > MAX_BLOCK_SIZE) { // < 한 번에 복사할 최대 바이트 수 제한 : 4byte
 		printf("error: block size if too big (maximum is %d bytes (%d)\n", MAX_BLOCK_SIZE, __LINE__);
 		return EXIT_FAILURE;
 	}
 
-	/* Implement code */
 	/* open source file */
-	src_fd = open(src_name, O_RDONLY);
+	src_fd = open(src_name, O_RDONLY); // <- 파일 읽기 모드로 열기
 	if(src_fd == -1) {
 		printf("error: %s (%d)\n", strerror(errno), __LINE__);
 		return EXIT_FAILURE;
 	}
 
 	/* open destination file */
-	dst_fd = open(dst_name, O_WRONLY | O_EXCL | O_CREAT, S_IRUSR | S_IWUSR);
+	dst_fd = open(dst_name, O_WRONLY | O_EXCL | O_CREAT, S_IRUSR | S_IWUSR); // <- 생성, 사용자 읽기, 쓰기 권한을 가지고 파일 열기
 	if(dst_fd == -1) {
 		printf("error: %s (%d)\n", strerror(errno), __LINE__);
 		return EXIT_FAILURE;
@@ -972,19 +971,19 @@ int main(int argc, char **argv)
 
 	/* copy */
 	for(;;) {
-		ret = read(src_fd, &buf, 1);
+		ret = read(src_fd, buf, 1); // <- buf 크기만큼 src_fd에서 읽기
 		if(ret == -1) {
 			printf("error: %s (%d)\n", strerror(errno), __LINE__);
 			return EXIT_FAILURE;
 		}
 		if(ret == 0) break;
 
-		ret = write(dst_fd, &buf, 1);
+		ret = write(dst_fd, buf, 1); // <- buf에 있는 내용 dst_fd에 쓰기
 		if(ret == -1) {
 			printf("error: %s (%d)\n", strerror(errno), __LINE__);
 			return EXIT_FAILURE;
 		}
-		copied++;
+		copied += ret;
 	}
 
 	/* close */
@@ -996,7 +995,6 @@ int main(int argc, char **argv)
 	return EXIT_SUCCESS;
 }
 
-}
 ```
 > mkfile.c
 ```C
@@ -1050,11 +1048,12 @@ int main(int argc, char **argv)
 ```bash
 ./mkfile aaa 123456
 ```
--> aaa has been created
+	-> aaa has been created
 
 ```bash
 ./cpfile_block aaa bbb 1024
 ```
--> 123456 bytes copied
+	-> running ./cpfile_block aaa bbb 1024
+	-> 123456 bytes copied
 
 
