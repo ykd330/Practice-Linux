@@ -1422,7 +1422,7 @@ pid_t fork(void);
 
 -> 부모 프로세스 실행 -> fork()함수 실행 -> 자식 프로세스 생성 -> 자식 프로세스 fork()호출 시점부터 진행 -> 종료 시 PID 반환 -> 부모 프로세스 fork()호출 시점 이후부터 코드 진행
 
-> 자식 프로세스 종료 대기
+> 자식 프로세스 종료 대기 | 자식 프로세스의 종료를 대기하지 않으면 자식 프로세스가 좀비가 된다.
 
 ```c
 pid_t wait(int *status);
@@ -1719,5 +1719,36 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 
 
 ## 6과 시그널
+> 
 
-**프로세스 강제 종료 시키기**
+* 시그널의 디폴트 동작
+  - Term : Terminal 종료
+  - Core : Core 파일을 만든 후 프로세스(=Terminal) 종료 <- 컴파일 옵션 필요
+  - Stop : 프로세스 정지
+  - Cont : 프로세스 재개
+  - Ign : 시그널 무시 <- 자식 프로세스가 종료될 때 부모 프로세스에서 동작
+  
+| 이름 | value | 동작 | Comment |
+|---|---|---|---|
+| Signal | 1 | Term | Hangup detected on controlling terminal |
+| SIGHUP | 2 | Term | Interrupt from keyboard |
+| SIGQUIT | 3 | Core | Quit from keyboard |
+| SIGILL | 4 | Core | Illegal Instruction |
+| SIGKILL | 9 | Term | Kill signal |
+
+> SIGKILL과 SIGSTOP은 디폴트 동작을 바꿀 수 없고 비활성화 시킬 수 없음
+
+* 시그널의 동작 규정
+> 시그널 규정 함수 signal
+```c
+typedef void (*sighandler_t)(int);
+sighandler_t signal(int signum, sighandler, sighandler_t handler);
+```
+| 기능 | return | signum | handler |
+|---|---|---|---|
+|시그널의 동작을 규정 | 성공 시 이전 시그널 핸들러를, 실패 시 SIG_ERR을 리턴 | 시그널 번호를 의미 | SIG_IGN : 해당 시그널을 무시함<br> SIG_DFL : 해당 시그널의 디폴트 동작을 수행<br> 프로그래머가 지정한 함수 : 해당 시그널 발생 시  지정된 함수를 호출 <- 시그널 핸들러 |
+```c
+#define SIG_ERR ((sighandler_t) -1)
+#define SIG_DFL ((sighandler_t) 0)
+#define SIG_IGN ((sighandler_t) 1)
+```
