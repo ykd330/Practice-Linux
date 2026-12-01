@@ -3,7 +3,7 @@
 ## 학습 내용 정리
 | 단원 | 주요 내용 |
 |---|---|
-| [1과 리눅스 명령어](https://github.com/ykd330/PracticeLinux/blob/main/1%EA%B3%BC%20%EB%A6%AC%EB%88%85%EC%8A%A4%20%EB%AA%85%EB%A0%B9%EC%96%B4.md) | 리눅스 기본 명령어 학습 |
+| [1과 리눅스 명령어]([https://github.com/ykd330/PracticeLinux/blob/main/1%EA%B3%BC%20%EB%A6%AC%EB%88%85%EC%8A%A4%20%EB%AA%85%EB%A0%B9%EC%96%B4.md](https://github.com/ykd330/Practice-Linux/blob/main/1%EA%B3%BC%20%EB%A6%AC%EB%88%85%EC%8A%A4%20%EB%AA%85%EB%A0%B9%EC%96%B4.md)) | 리눅스 기본 명령어 학습 |
 | [2과 쉘 스크립트](https://github.com/ykd330/Practice-Linux/blob/main/2%EA%B3%BC%20shell%20script.md) | shell에 대한 이해와 shell script 작성법 |
 | [3과 응용 프로그램](https://github.com/ykd330/Practice-Linux/blob/main/3%EA%B3%BC%20%EC%9D%91%EC%9A%A9%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8%20%EA%B0%9C%EB%B0%9C.md) | 응용 프로그램 개발 방법, gnu, makefile |
 | [4과 파일 입출력](https://github.com/ykd330/Practice-Linux/blob/main/4%EA%B3%BC%20%ED%8C%8C%EC%9D%BC%20%EC%9E%85%EC%B6%9C%EB%A0%A5.md) | 파일 입출력 함수와 사용법 |
