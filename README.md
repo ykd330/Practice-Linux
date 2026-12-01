@@ -2,7 +2,7 @@
 
 ## 목차
 
-1. [Linux Command](##-1과.-Linux-command)
+1. [Linux Command](##-1과.-Linux-Command)
 2. [사용자와 그룹](##-2과.-사용자와-그룹)
 
 ## 1과. Linux Command
