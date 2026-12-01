@@ -1,5 +1,10 @@
  # Linux
 
+## 목차
+
+1. [Linux Command](##-1과.-Linux-command)
+2. [사용자와 그룹](##-2과.-사용자와-그룹)
+
 ## 1과. Linux Command
 
 * `terminal` : `shell`의 입출력을 담당한다.
@@ -823,7 +828,7 @@ clean:
 
 ---
 
-## 파일 입출력
+## 4과 파일 입출력
 
 * CPU 동작 → 가상 메모리 access
 * 가상 메모리 :
@@ -1269,7 +1274,7 @@ willtek@raspberrypi:~/work/practice/EX04-03_file_copy_block2 $
 
 ---
 
-# 프로세스
+## 5과 프로세스
 > 실행중인 프로그램
 
 * 프로그램은 단지 디스크에 저장되어 있는 실행 가능한 파일
@@ -1672,3 +1677,8 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 [12332] pid 12335 has been terminated with status 0
 [12332] pid 12334 has been terminated with status 0
 ```
+
+
+## 6과 시그널
+
+**프로세스 강제 종료 시키기**
