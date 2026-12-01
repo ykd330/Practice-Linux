@@ -1,44 +1,5 @@
  # Linux
 
-## 목차
-- [1과. Linux Command](#1과-linux-command)
-  - [명령어 사용](#명령어-사용)
-  - [명령어 사용 매뉴얼](#명령어-사용-매뉴얼)
-  - [매뉴얼 페이지 구성](#매뉴얼-페이지-구성)
-- [1. Linux 기본 명령](#1-linux-기본-명령)
-  - [외부 명령 vs 쉘 내장 명령](#외부-명령-vs-쉘-내장-명령)
-  - [Directory 관리 명령](#directory-관리-명령)
-  - [예제 : Directory 관리](#예제--directory-관리)
-  - [파일 관리 명령](#파일-관리-명령)
-  - [예제 : File 관리](#예제--file-관리)
-  - [텍스트 파일 보기 명령](#텍스트-파일-보기-명령)
-- [2. 사용자와 그룹](#2-사용자와-그룹)
-  - [Group](#group)
-- [3. 파일 접근 권한](#3-파일-접근-권한)
-  - [파일 종류](#파일-종류)
-  - [접근 권한](#접근-권한)
-  - [파일 보안 명령](#파일-보안-명령)
-  - [Standard I/O와 Redirection](#standard-io와-redirection)
-  - [예제 : 파일 및 텍스트 검색](#예제--파일-및-텍스트-검색)
-- [2과. Shell Script](#2과-shell-script)
-  - [실습 : Shell script 작성 및 실행](#실습--shell-script-작성-및-실행)
-  - [예제 : 변수](#예제--변수)
-  - [예제 : Quoting](#예제--quoting)
-  - [ESCAPING](#escaping)
-  - [실습 : 변수에 문자열 대입](#실습--변수에-문자열-대입)
-  - [변수 내보내기](#변수-내보내기)
-  - [지역 변수와 환경 변수](#지역-변수와-환경-변수)
-- [3과. 응용 프로그램 개발](#3과-응용-프로그램-개발)
-  - [공유 라이브러리 도구](#공유-라이브러리-도구)
-  - [공유 라이브러리](#공유-라이브러리)
-- [4과 파일 입출력](#4과-파일-입출력)
-  - [저수준 파일 입출력](#저수준-파일-입출력)
-  - [저수준 파일 입출력 함수](#저수준-파일-입출력-함수)
-  - [고수준 파일 입출력](#고수준-파일-입출력)
-- [5과 프로세스](#5과-프로세스)
-  - [가상 메모리와 물리 메모리](#가상-메모리와-물리-메모리)
-- [6과 시그널](#6과-시그널)
-
 ## 1과. Linux Command
 
 * `terminal` : `shell`의 입출력을 담당한다.
@@ -1716,49 +1677,3 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 [12332] pid 12334 has been terminated with status 0
 ```
 
-
-## 6과 시그널
-> 
-  
-| 이름 | value | 동작 | Comment |
-|---|---|---|---|
-| Signal | 1 | Term | Hangup detected on controlling terminal |
-| SIGHUP | 2 | Term | Interrupt from keyboard |
-| SIGQUIT | 3 | Core | Quit from keyboard |
-| SIGILL | 4 | Core | Illegal Instruction |
-| SIGKILL | 9 | Term | Kill signal |
-| SIGSEGV | 11 | Core | Invalid memory reference |
-| SIFPIPE | 13 | Term | Broken pipe: write to pipe with no readers |
-| SIGALRM | 14 | Term | Timer signal from alarm(2) |
-| SIGTERM | 15 | Term | Termination signal |
-| SIGUSR1 | 30, 10, 16 | User-defined signal 1 |
-| SIGUSR2 | 13, 12, 17 | User-defined signal 2 |
-| SIGCHLD | 20, 17, 18 | Child stopped or terminated |
-| SIGCONT | 19, 18, 25 | Continue if stopped |
-| SIGSTOP | 17, 19, 23 | Stop process |
-
-* 시그널의 디폴트 동작
-  - Term : Terminal 종료
-  - Core : Core 파일을 만든 후 프로세스(=Terminal) 종료 <- 컴파일 옵션 필요
-  - Stop : 프로세스 정지
-  - Cont : 프로세스 재개
-  - Ign : 시그널 무시 <- 자식 프로세스가 종료될 때 부모 프로세스에서 동작
-
-> SIGKILL과 SIGSTOP은 디폴트 동작을 바꿀 수 없고 비활성화 시킬 수 없음
-
----
-
-* 시그널의 동작 규정
-> 시그널 규정 함수 signal
-```c
-typedef void (*sighandler_t)(int);
-sighandler_t signal(int signum, sighandler, sighandler_t handler);
-```
-| 기능 | return | signum | handler |
-|---|---|---|---|
-|시그널의 동작을 규정 | 성공 시 이전 시그널 핸들러를, 실패 시 SIG_ERR을 리턴 | 시그널 번호를 의미 | SIG_IGN : 해당 시그널을 무시함<br> SIG_DFL : 해당 시그널의 디폴트 동작을 수행<br> 프로그래머가 지정한 함수 : 해당 시그널 발생 시  지정된 함수를 호출 <- 시그널 핸들러 |
-```c
-#define SIG_ERR ((sighandler_t) -1)
-#define SIG_DFL ((sighandler_t) 0)
-#define SIG_IGN ((sighandler_t) 1)
-```
