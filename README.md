@@ -1369,7 +1369,10 @@ willtek     5349    2234  0 11:53 pts/4    00:00:00 ps -ef
   - `l` : 파일 이름의 최대 길이 (-f) 
   - `+` : 출력 서식 (--printf)에서 플래그 / 연결 기호로 쓰이거나 여러 인자를 한 번에 넘길 때 사용
 
+---
+
 **프로세스 생성 방법**
+> system(), exec(), fork()
 
 **system()**
 > 명령을 실행하고 명령이 종료될 때까지 기다린다 <- shell 명령을 사용 가능
@@ -1417,7 +1420,7 @@ pid_t fork(void);
 
 > 작동 순서
 
--> 부모 프로세스 실행 -> fork()함수 실행 -> 자식 프로세스 생성 -> 자식 프로세스의 fork()호출 시점 이후 부터 코드 진행 -> 종료 시 PID 반환 -> 부모 프로세스 실행
+-> 부모 프로세스 실행 -> fork()함수 실행 -> 자식 프로세스 생성 -> 자식 프로세스 fork()호출 시점부터 진행 -> 종료 시 PID 반환 -> 부모 프로세스 fork()호출 시점 이후부터 코드 진행
 
 > 자식 프로세스 종료 대기
 
@@ -1598,6 +1601,7 @@ c
 
 > symbolic link를 사용하여 busybox를 실행하기
 * ls나 cd 등 명령어를 사용하면 이 명령어들은 `symbolic Link`로 busybox를 가리키고 있어 shell에서 busybox에 이 명령어들을 넘겨줌
+
 ```bash
 willtek¾raspberrypi:´ $ sudo ln -s /usr/bin/busybox /usr/local/bin/cp
 willtek¾raspberrypi:´ $ ls -l /usr/local/bin/cp 
