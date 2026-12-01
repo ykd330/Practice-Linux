@@ -1746,6 +1746,8 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 
 > SIGKILL과 SIGSTOP은 디폴트 동작을 바꿀 수 없고 비활성화 시킬 수 없음
 
+---
+
 * 시그널의 동작 규정
 > 시그널 규정 함수 signal
 ```c
