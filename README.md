@@ -1678,4 +1678,5 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 ```
 
 | 단원 | 내용 |
-| [6과 시그널](https://github.com/ykd330/Practice-Linux/blob/main/6%EA%B3%BC%20%EC%8B%9C%EA%B7%B8%EB%84%90.md) | |
+|---|---|
+| [6과 시그널](https://github.com/ykd330/Practice-Linux/blob/main/6%EA%B3%BC%20%EC%8B%9C%EA%B7%B8%EB%84%90.md) | Signal에 대해 학습 |
