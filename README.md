@@ -1677,6 +1677,7 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 [12332] pid 12334 has been terminated with status 0
 ```
 
-| 단원 | 내용 |
+| 단원 | 주요 내용 |
 |---|---|
-| [6과 시그널](https://github.com/ykd330/Practice-Linux/blob/main/6%EA%B3%BC%20%EC%8B%9C%EA%B7%B8%EB%84%90.md) | Signal에 대해 학습 |
+| [6과 시그널](https://github.com/ykd330/Practice-Linux/blob/main/6%EA%B3%BC%20%EC%8B%9C%EA%B7%B8%EB%84%90.md) | Signal의 정의와 사용 |
+| [7과 스레드](https://github.com/ykd330/Practice-Linux/blob/main/7%EA%B3%BC%20%EC%8A%A4%EB%A0%88%EB%93%9C.md) | 스레드의 정의 및 생성, 종료 |
