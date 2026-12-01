@@ -1735,6 +1735,15 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 | SIGQUIT | 3 | Core | Quit from keyboard |
 | SIGILL | 4 | Core | Illegal Instruction |
 | SIGKILL | 9 | Term | Kill signal |
+| SIGSEGV | 11 | Core | Invalid memory reference |
+| SIFPIPE | 13 | Term | Broken pipe: write to pipe with no readers |
+| SIGALRM | 14 | Term | Timer signal from alarm(2) |
+| SIGTERM | 15 | Term | Termination signal |
+| SIGUSR1 | 30, 10, 16 | User-defined signal 1 |
+| SIGUSR2 | 13, 12, 17 | User-defined signal 2 |
+| SIGCHLD | 20, 17, 18 | Child stopped or terminated |
+| SIGCONT | 19, 18, 25 | Continue if stopped |
+| SIGSTOP | 17, 19, 23 | Stop process |
 
 > SIGKILL과 SIGSTOP은 디폴트 동작을 바꿀 수 없고 비활성화 시킬 수 없음
 
