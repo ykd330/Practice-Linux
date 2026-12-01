@@ -13,7 +13,6 @@
   - [예제 : File 관리](#예제--file-관리)
   - [텍스트 파일 보기 명령](#텍스트-파일-보기-명령)
 - [2. 사용자와 그룹](#2-사용자와-그룹)
-  - [사용자와 그룹 개요](#사용자와-그룹-개요)
   - [Group](#group)
 - [3. 파일 접근 권한](#3-파일-접근-권한)
   - [파일 종류](#파일-종류)
@@ -1720,13 +1719,6 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 
 ## 6과 시그널
 > 
-
-* 시그널의 디폴트 동작
-  - Term : Terminal 종료
-  - Core : Core 파일을 만든 후 프로세스(=Terminal) 종료 <- 컴파일 옵션 필요
-  - Stop : 프로세스 정지
-  - Cont : 프로세스 재개
-  - Ign : 시그널 무시 <- 자식 프로세스가 종료될 때 부모 프로세스에서 동작
   
 | 이름 | value | 동작 | Comment |
 |---|---|---|---|
@@ -1744,6 +1736,13 @@ grep: /etc/.ld.so.conf.swo: binary file matches
 | SIGCHLD | 20, 17, 18 | Child stopped or terminated |
 | SIGCONT | 19, 18, 25 | Continue if stopped |
 | SIGSTOP | 17, 19, 23 | Stop process |
+
+* 시그널의 디폴트 동작
+  - Term : Terminal 종료
+  - Core : Core 파일을 만든 후 프로세스(=Terminal) 종료 <- 컴파일 옵션 필요
+  - Stop : 프로세스 정지
+  - Cont : 프로세스 재개
+  - Ign : 시그널 무시 <- 자식 프로세스가 종료될 때 부모 프로세스에서 동작
 
 > SIGKILL과 SIGSTOP은 디폴트 동작을 바꿀 수 없고 비활성화 시킬 수 없음
 
