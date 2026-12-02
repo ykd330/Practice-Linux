@@ -10,4 +10,4 @@
 | [5과 프로세스](https://github.com/ykd330/Practice-Linux/blob/main/5%EA%B3%BC%20%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4.md) | 프로세스의 정의와 명령어 |
 | [6과 시그널](https://github.com/ykd330/Practice-Linux/blob/main/6%EA%B3%BC%20%EC%8B%9C%EA%B7%B8%EB%84%90.md) | Signal의 정의와 사용 |
 | [7과 스레드](https://github.com/ykd330/Practice-Linux/blob/main/7%EA%B3%BC%20%EC%8A%A4%EB%A0%88%EB%93%9C.md) | 스레드의 정의 및 생성, 종료 |
-| [8과 스레드](https://github.com/ykd330/Practice-Linux/blob/main/8%EA%B3%BC%20%EB%A6%AC%EB%88%85%EC%8A%A4%20%EC%BB%A4%EB%84%90.md) | 커널에서의 동작 |
+| [8과 리눅스 커널](https://github.com/ykd330/Practice-Linux/blob/main/8%EA%B3%BC%20%EB%A6%AC%EB%88%85%EC%8A%A4%20%EC%BB%A4%EB%84%90.md) | 커널에서의 동작 |
