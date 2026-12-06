@@ -1,5 +1,11 @@
 # 2과. Shell Script
 
+## 개요
+* shell에 대해 학습한다.
+* script를 만들기 위해 필요한 지식을 학습한다.
+
+## **Shell** 이란?
+> OS를 감싸고 있는 껍질
 * `shell` : `User`와 `Linux OS` 사이의 인터페이스 역할을 하는 프로그램
   * 윈도우의 CMD와 비슷하지만 더 강력한 기능을 제공함
   * `shell`에는 `sh`, `dash`, `bash`, `ksh`, `csh` 등 다양한 쉘이 있다.
@@ -13,26 +19,31 @@
 ---
 
 ## 실습 : EX02-01 Shell script 작성 및 실행
-
-* `hello.sh` 파일을 생성
-* `#!/bin/bash` : `#!`은 스크립트를 실행할 프로그램 `Shell`의 절대 경로를 지정 (없을 경우 지정된 `shell`로 자동 지정)
-* `#print messages` : 주석 처리
-* `echo "Hello! Shell script"` : `echo`(명령어) `"Hello! Shell script"` (출력 내용)
-* `exit 0` : 값을 반환하고 `shell` 종료
-  * `exit`가 없다면 마지막에 실행된 명령의 값을 반환하고 종료
-
-## 실행 권한 부여 후 실행
 ```bash
-chmod a+x hello.sh
-./hello.sh
-# 실행 결과
-Hello! Shell script
+$ touch hello.sh # hello.sh 파일을 생성
 ```
+```shell
+--- hello.sh ---
+#!/bin/bash
+#: `#!`은 스크립트를 실행할 프로그램 `Shell`의 절대 경로를 지정 (없을 경우 지정된 `Shell(bash)`로 자동 지정)
+#print messages
+echo "Hello! Shell script" #`echo`(명령어) `"Hello! Shell script"` (출력 내용)
+exit 0 # 값을 반환하고 `shell` 종료
+#exit가 없다면 마지막에 실행된 명령의 값을 반환하고 종료
+```
+```bash
+$ chmod a+x hello.sh
+$ ./hello.sh
+Hello! Shell script # 실행 결과
+```
+
 ---
 
 ## 예제 : EX02-02 변수
 > 변수는 기본적으로 문자열로 저장 / 선언이 없어도 사용 가능
+```script
 
+```
 * `name=linux` : `name`에 `"linux"` 대입
   * 대입 연산과 변수 사이에 공백이 있으면 안 됨
 * `echo name: $name`
@@ -103,8 +114,7 @@ cource:
 * `echo 111\n222\t333` : `\`는 무시되고 출력
 * `echo "111\n222\t333"` : `\`가 문자 취급되어 같이 출력
 * `echo -e "111\n222\t333"` : `\n`, `\t`에 특수 기능이 부여됨
-* `echo -e "\x31\x32\x33"` : `\x`로 16진수 표기
-* `echo -e '\x31\x32\x33'` : `\x`로 16진수 표기
+* `echo -e "\x31\x32\x33"` : `\x` 16진수 표기
 * `echo $'\x31\x32\x33'` : `$' '`는 ASCII로 출력해줌
 
 ---
@@ -157,6 +167,26 @@ cource:
   * 내보내기 변수로 설정되더라도 `자식`이 가진 변수의 변화는 `부모`가 가진 변수에 영향을 주지 않는다. (다만 `자식`이 또 다른 `자식`을 만들 경우 환경 변수가 그대로 넘어감)
   * 실행되는 시점엔 동일한 변수이지만 실행 중인 시점부터는 변수의 값이 변하더라도 서로 영향을 주지 않는다.
 
+## 예제 : EX02-06 변수 내보내기
+```sh
+echo name: $name
+echo course: $course
+```
+```bash
+$ export name=linux #내보내기 변수
+$ course=expert
+$ ./var_export.sh
+name: linux
+course:
+
+$ name=programming
+$ export course
+$ ./var_export.sh
+name: programming
+course: expert
+```
+
+
 ---
 
 ## 지역 변수와 환경 변수
@@ -187,6 +217,60 @@ cource:
   * `$1`, `$2` : 넘어온 인자를 순서대로 저장함
   * `$$` : 현재 프로세스의 ID
   * `$?` : 직전 명령의 반환 값을 저장 (명령 수행에 성공하면 `0` 반환 / 실패 시 `1` 이상의 값 반환)
+---
+
+## 예제 : EX02-07 source 명령
+```shell
+lvar="local"
+export gvar="global"
+```
+
+```bash
+$ ./var_source.sh # 스크립트 실행 -> 자식 쉘에 실행
+$ echo $lvar
+
+$ echo $lvar
+$ source ./var_source.sh # 현재 스크립트에 실행
+$ echo $lvar
+local
+$ echo $gvar
+global
+# 변수가 대입됨을 확인할 수 있음
+$ env | grep gvar # gvar은 환경 변수
+gvar=global
+```
+---
+
+## 예제 : EX02-08 특수 변수
+* **$#** : 넘어온 옵션과 인자의 개수
+* **$0** : 명령
+* **$1** : 옵션 인자1
+* **$2** : 옵션 인자2
+* **$3** : 옵션 인자3
+* **$$** : 현재 프로세스의 ID
+* **$?** : 직전 명령의 리턴 값
+
+
+```shell
+echo '$#' : $#
+echo '$1" : $1
+echo '$2" : $2
+echo '$$" : $$
+echo '$?" : $?
+ls xxxx
+echo '$?' : $?
+```
+```bash
+$ ./var_sp.sh 1st 2nd
+$#: 2 # (1st 2nd)
+$0: ./var_sp.sh
+$1: 1st
+$2: 2nd
+$$: 15683
+$?: 0 # 명령 성공 시 0 반환
+ls: cannot access 'xxxx' : No such file ...
+$?: 2 # ls 명령 실패 - 2
+```
 
 ---
 
