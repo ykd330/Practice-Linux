@@ -14,3 +14,4 @@
 | [9과 모듈](https://github.com/ykd330/Practice-Linux/blob/main/9%EA%B3%BC%20%EB%AA%A8%EB%93%88.md) | 리눅스 모듈 |
 | [10과 디바이스 드라이버와 문자 드라이버](https://github.com/ykd330/Practice-Linux/blob/main/10%EA%B3%BC%20%EB%94%94%EB%B0%94%EC%9D%B4%EC%8A%A4%20%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B2%84%EC%99%80%20%EB%AC%B8%EC%9E%90%20%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B2%84.md) | 디바이스 드라이버의 정의<br>문자 드라이버 |
 | [11과 하드웨어 인터페이스와 인터럽트](https://github.com/ykd330/Practice-Linux/blob/main/11%EA%B3%BC%20%ED%95%98%EB%93%9C%EC%9B%A8%EC%96%B4%20%EC%9D%B8%ED%84%B0%ED%8E%98%EC%9D%B4%EC%8A%A4%EC%99%80%20%EC%9D%B8%ED%84%B0%EB%9F%BD%ED%8A%B8.md)| RaspberryPi5의 GPIO와 Interrupt 제어 with Linux |
+| [12과 시간 처리와 지연된 작업](https://github.com/ykd330/Practice-Linux/blob/main/12%EA%B3%BC%20%EC%8B%9C%EA%B0%84%20%EC%B2%98%EB%A6%AC%EC%99%80%20%EC%A7%80%EC%97%B0%EB%90%9C%20%EC%9E%91%EC%97%85.md) |  |
