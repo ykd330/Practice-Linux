@@ -11,3 +11,5 @@
 | [6과 시그널](https://github.com/ykd330/Practice-Linux/blob/main/6%EA%B3%BC%20%EC%8B%9C%EA%B7%B8%EB%84%90.md) | Signal의 정의와 사용 |
 | [7과 스레드](https://github.com/ykd330/Practice-Linux/blob/main/7%EA%B3%BC%20%EC%8A%A4%EB%A0%88%EB%93%9C.md) | 스레드의 정의 및 생성, 종료 |
 | [8과 리눅스 커널](https://github.com/ykd330/Practice-Linux/blob/main/8%EA%B3%BC%20%EB%A6%AC%EB%88%85%EC%8A%A4%20%EC%BB%A4%EB%84%90.md) | 커널에서의 동작 |
+| [9과 모듈](https://github.com/ykd330/Practice-Linux/blob/main/9%EA%B3%BC%20%EB%AA%A8%EB%93%88.md) | 리눅스 모듈 |
+| [10과 디바이스 드라이버와 문자 드라이버](https://github.com/ykd330/Practice-Linux/blob/main/10%EA%B3%BC%20%EB%94%94%EB%B0%94%EC%9D%B4%EC%8A%A4%20%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B2%84%EC%99%80%20%EB%AC%B8%EC%9E%90%20%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B2%84.md) | 디바이스 드라이버의 정의<br>문자 드라이버 |
